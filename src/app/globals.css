@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="ink"] {
+  --bg: #000000;
+  --surface: #131315;
+  --surface-alt: #1a1a1e;
+  --border: #2c2c30;
+  --border-strong: #44444a;
+  --dashed-rule: #282828;
+  --text: #e4e4e4;
+  --text-bright: #ffffff;
+  --muted: #8a8a8a;
+  --soft-muted: #717171;
+
+  --pill-campus-bg: #3b2d20;
+  --pill-campus-fg: #f4c79c;
+  --pill-git-bg: #2d293d;
+  --pill-git-fg: #d6cef8;
+  --pill-lin-bg: #202f42;
+  --pill-lin-fg: #b3d0f5;
+  --pill-cf-bg: #292929;
+  --pill-cf-fg: #ededed;
+  --pill-mail-bg: #3c2b26;
+  --pill-mail-fg: #fac9b8;
+  --pill-desk-bg: #25372f;
+  --pill-desk-fg: #bde8cc;
+
+  --dot-0: #232323;
+  --dot-1: #24476c;
+  --dot-2: #246bc0;
+  --dot-3: #4a7ee9;
+  --dot-4: #51a2ff;
+  --dot-5: #51a2ff;
+}
+
+[data-theme="paper"] {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-alt: #f2f0eb;
+  --border: rgba(17, 17, 20, 0.11);
+  --border-strong: rgba(17, 17, 20, 0.22);
+  --dashed-rule: rgba(17, 17, 20, 0.12);
+  --text: #1c1c1e;
+  --text-bright: #000000;
+  --muted: #52525b;
+  --soft-muted: #71717a;
+
+  --pill-campus-bg: #f3e4d4;
+  --pill-campus-fg: #7c4218;
+  --pill-git-bg: #eae4f8;
+  --pill-git-fg: #4b3880;
+  --pill-lin-bg: #dceafa;
+  --pill-lin-fg: #1d4ed8;
+  --pill-cf-bg: #e7e7eb;
+  --pill-cf-fg: #18181b;
+  --pill-mail-bg: #f5e0dc;
+  --pill-mail-fg: #9a3412;
+  --pill-desk-bg: #d9efe3;
+  --pill-desk-fg: #166534;
+
+  --dot-0: #e7e5e0;
+  --dot-1: #bfdbfe;
+  --dot-2: #93c5fd;
+  --dot-3: #60a5fa;
+  --dot-4: #3b82f6;
+  --dot-5: #1d4ed8;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: -0.025em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.handwriting {
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.gallery-mask {
+  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+
+@keyframes softDrift {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes gentleRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.animate-rise {
+  animation: gentleRise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-breathe {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.marquee-track {
+  animation: softDrift 46s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Text-only spotlight dimming:
+   When hovering any text line/heading, surrounding text fades noticeably (0.26)
+   while logos, pills, dots, and preview visuals stay crisp (0.9 - 1.0). */
+.editorial-column .focus-text,
+.editorial-column .focus-text-seg,
+.editorial-column .focus-pill,
+.editorial-column .focus-visual,
+.visual-shelf > .visual-tile {
+  transition: opacity 280ms ease, color 280ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .editorial-column:has(.focus-line:hover, .focus-text:hover) .focus-line:not(:hover) .focus-text-seg,
+  .editorial-column:has(.focus-line:hover, .focus-text:hover) .focus-text:not(:hover) {
+    opacity: 0.26;
+  }
+
+  .editorial-column:has(.focus-line:hover, .focus-text:hover) .focus-line:not(:hover) .focus-pill,
+  .editorial-column:has(.focus-line:hover, .focus-text:hover) .focus-visual {
+    opacity: 0.9;
+  }
+
+  .editorial-column .focus-line:hover .focus-text-seg,
+  .editorial-column .focus-text:hover {
+    opacity: 1;
+    color: var(--text-bright);
+  }
+
+  .editorial-column .focus-line:hover .focus-pill {
+    opacity: 1;
+  }
+
+  .visual-shelf:has(> .visual-tile:hover) > .visual-tile:not(:hover) {
+    opacity: 0.88;
+  }
+}
