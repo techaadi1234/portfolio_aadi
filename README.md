@@ -1,6 +1,7 @@
 # Aditya Raj — Developer Portfolio
 
-Personal portfolio website for **Aditya Raj** (B.Tech CSE, IIIT Bhagalpur), built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS v4**.
+Personal portfolio website ,
+ **Aditya Raj** (B.Tech CSE, IIIT Bhagalpur), built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS v4**.
 
 The site pairs an ultra-clean, single-screen editorial landing page (`/`) with an interactive, windowed developer desk (`/desk`), global `⌘K` navigation, Web Audio UI feedback, and direct access to a downloadable resume PDF (`/resume.pdf`).
 
@@ -110,6 +111,3 @@ Because `next.config.ts` is configured with `output: "export"`, `npm run build` 
 
 ---
 
-## Credits
-
-Layout rhythm, dual-view architecture, and Web Audio micro-interaction concepts were inspired by [Somilg11/portfolio](https://github.com/Somilg11/portfolio), customized and rebuilt for Aditya Raj (IIIT Bhagalpur).
