@@ -4,14 +4,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  contributionMonths,
-  getContributionMatrix,
   milestones,
   profile,
   projects,
   type MilestoneItem,
   type ProjectItem,
 } from "@/data/portfolio";
+import { useGithubActivity } from "@/hooks/useGithubActivity";
 import { ProjectPreviewCard } from "./ProjectPreviewCard";
 import { usePortfolioTheme } from "./ThemeProvider";
 
@@ -126,9 +125,7 @@ export function LandingView() {
   const [inspectProject, setInspectProject] = useState<ProjectItem | null>(
     null
   );
-  const [dotReadout, setDotReadout] = useState(
-    `Through ${profile.contributionsUpdatedAt} · public GitHub activity`
-  );
+  const [hoveredDotText, setHoveredDotText] = useState<string | null>(null);
   const [marqueePaused, setMarqueePaused] = useState(false);
 
   useEffect(() => {
@@ -140,9 +137,16 @@ export function LandingView() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [inspectProject]);
 
-  const matrix = useMemo(() => getContributionMatrix(), []);
+  const {
+    matrix,
+    months: contributionMonths,
+    total: liveTotal,
+    updatedAt: liveUpdatedAt,
+  } = useGithubActivity();
   const matrixCols = matrix[0]?.length || 53;
   const galleryProjects = useMemo(() => projects.slice(0, 6), []);
+  const dotReadout =
+    hoveredDotText ?? `Through ${liveUpdatedAt} · public GitHub activity`;
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden [@media(min-width:1001px)_and_(min-height:700px)]:h-[100svh] [@media(min-width:1001px)_and_(min-height:700px)]:overflow-hidden">
@@ -379,7 +383,7 @@ export function LandingView() {
                 </h2>
                 <div className="flex items-baseline gap-4">
                   <p className="focus-text text-[12px] lg:text-[9px] text-[#777] hidden sm:block">
-                    {profile.contributionsCount} contributions in the displayed period
+                    {liveTotal.toLocaleString("en-US")} contributions in the displayed period
                   </p>
                   <a
                     href={profile.links.github}
@@ -439,15 +443,17 @@ export function LandingView() {
                             key={`${rIdx}-${cIdx}`}
                             type="button"
                             onMouseEnter={() =>
-                              setDotReadout(
+                              setHoveredDotText(
                                 `${cell.count} ${cell.count === 1 ? "contribution" : "contributions"} on ${cell.dateLabel}${cell.repoHint ? ` · New repo: ${cell.repoHint}` : ""}`
                               )
                             }
+                            onMouseLeave={() => setHoveredDotText(null)}
                             onFocus={() =>
-                              setDotReadout(
+                              setHoveredDotText(
                                 `${cell.count} ${cell.count === 1 ? "contribution" : "contributions"} on ${cell.dateLabel}${cell.repoHint ? ` · New repo: ${cell.repoHint}` : ""}`
                               )
                             }
+                            onBlur={() => setHoveredDotText(null)}
                             className="w-[15px] h-[15px] lg:w-[clamp(10px,1vw,13px)] lg:h-[clamp(10px,1vw,13px)] justify-self-center rounded-full grid place-items-center p-0 border-0 cursor-pointer transition-transform duration-150 hover:scale-125 hover:outline hover:outline-1 hover:outline-white hover:z-10"
                             style={{
                               background: cell.isMilestone

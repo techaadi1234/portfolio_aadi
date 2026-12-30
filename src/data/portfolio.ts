@@ -67,6 +67,7 @@ export const profile = {
   displayName: "Aditya Raj",
   firstName: "aditya",
   handle: "@techaadi1234",
+  githubUsername: "techaadi1234",
   initials: "AR",
   avatar: "/avatar.jpg",
   city: "bhagalpur, india",
@@ -505,7 +506,20 @@ export interface ActivityCell {
   repoHint?: string;
 }
 
-const REPO_MILESTONE_DATES: Record<string, string> = {
+export interface RawContributionDay {
+  date: string;
+  count: number;
+  level: number;
+}
+
+export interface ContributionSnapshot {
+  matrix: ActivityCell[][];
+  months: { label: string; col: number }[];
+  total: number;
+  updatedAt: string;
+}
+
+export const REPO_MILESTONE_DATES: Record<string, string> = {
   "2026-01-05": "chrome-extension & blackjack-aadi",
   "2026-02-12": "Agentic-Honey-Pot-API",
   "2026-06-02": "techaadi1234",
@@ -514,14 +528,31 @@ const REPO_MILESTONE_DATES: Record<string, string> = {
   "2026-09-02": "ChandraAlign",
   "2026-11-09": "ChandraAlignn",
   "2026-11-19": "Vanaspati-AI",
-  "2026-12-18": "JP_intern",
 };
 
-export const contributionMonths = (() => {
-  const days = githubActivity.contributions;
-  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
-  const months: { label: string; col: number }[] = [];
+/**
+ * Converts a 1D array of daily GitHub contributions + repo creation dates
+ * into a 7-row weekly matrix, month column offsets, and summary metadata.
+ */
+export function buildContributionSnapshot(
+  days: RawContributionDay[],
+  repoDates: Record<string, string> = REPO_MILESTONE_DATES,
+  totalOverride?: number
+): ContributionSnapshot {
+  if (!days.length) {
+    return {
+      matrix: [],
+      months: [],
+      total: 0,
+      updatedAt: "",
+    };
+  }
 
+  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+  const weeks = Math.ceil((offset + days.length) / 7);
+  const rows = 7;
+
+  const months: { label: string; col: number }[] = [];
   days.forEach((day, index) => {
     const date = new Date(`${day.date}T00:00:00Z`);
     if (index === 0 || date.getUTCDate() === 1) {
@@ -538,14 +569,6 @@ export const contributionMonths = (() => {
       });
     }
   });
-  return months;
-})();
-
-export function getContributionMatrix(): ActivityCell[][] {
-  const days = githubActivity.contributions;
-  const offset = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
-  const weeks = Math.ceil((offset + days.length) / 7);
-  const rows = 7;
 
   const matrix: ActivityCell[][] = Array.from({ length: rows }, () =>
     Array.from({ length: weeks }, () => ({
@@ -556,11 +579,14 @@ export function getContributionMatrix(): ActivityCell[][] {
     }))
   );
 
+  let summedTotal = 0;
+
   days.forEach((day, index) => {
+    summedTotal += day.count;
     const slot = offset + index;
     const row = slot % 7;
     const col = Math.floor(slot / 7);
-    const repoHint = REPO_MILESTONE_DATES[day.date];
+    const repoHint = repoDates[day.date];
     const level =
       day.count === 0
         ? 0
@@ -587,7 +613,6 @@ export function getContributionMatrix(): ActivityCell[][] {
     };
   });
 
-  // Pad leading offset days before day[0] as subtle blank slots
   for (let r = 0; r < offset; r++) {
     matrix[r][0] = {
       level: 0,
@@ -597,5 +622,22 @@ export function getContributionMatrix(): ActivityCell[][] {
     };
   }
 
-  return matrix;
+  return {
+    matrix,
+    months,
+    total: totalOverride ?? summedTotal,
+    updatedAt: days[days.length - 1]?.date ?? "",
+  };
+}
+
+export const defaultContributionSnapshot = buildContributionSnapshot(
+  githubActivity.contributions,
+  REPO_MILESTONE_DATES,
+  githubActivity.total.lastYear
+);
+
+export const contributionMonths = defaultContributionSnapshot.months;
+
+export function getContributionMatrix(): ActivityCell[][] {
+  return defaultContributionSnapshot.matrix;
 }

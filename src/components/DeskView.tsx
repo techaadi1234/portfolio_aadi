@@ -28,10 +28,8 @@ import {
   VolumeX,
 } from "lucide-react";
 import {
-  contributionMonths,
   detailedSkills,
   experiences,
-  getContributionMatrix,
   milestones,
   notes,
   profile,
@@ -41,6 +39,7 @@ import {
   type ProjectItem,
   type SkillItem,
 } from "@/data/portfolio";
+import { useGithubActivity } from "@/hooks/useGithubActivity";
 import { DotFieldCanvas } from "./DotFieldCanvas";
 import { ProjectPreviewCard } from "./ProjectPreviewCard";
 import { usePortfolioTheme } from "./ThemeProvider";
@@ -129,7 +128,11 @@ export function DeskView() {
   const [fadingWord, setFadingWord] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
 
-  const matrix = useMemo(() => getContributionMatrix(), []);
+  const {
+    matrix,
+    months: contributionMonths,
+    total: liveTotal,
+  } = useGithubActivity();
   const matrixCols = matrix[0]?.length || 53;
 
   useEffect(() => {
@@ -628,7 +631,9 @@ export function DeskView() {
                               className="px-1 text-center first:pl-0 last:pr-0"
                             >
                               <div className="text-[17px] font-semibold tabular-nums leading-none tracking-tight text-[var(--text-bright)]">
-                                {st.value}
+                                {st.label === "Contributions"
+                                  ? liveTotal.toLocaleString("en-US")
+                                  : st.value}
                               </div>
                               <div className="mt-1 text-[10px] leading-none text-[var(--muted)]">
                                 {st.label}
